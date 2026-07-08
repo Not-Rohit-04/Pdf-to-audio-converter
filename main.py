@@ -1,4 +1,9 @@
 import tkinter as tk
+from pathlib import Path
+from tkinter import filedialog
+from PyPDF2 import PdfReader
+
+home_dir = str(Path.home())
 
 class PDFtoAudioApp():
     def __init__(self,root):
@@ -13,13 +18,25 @@ class PDFtoAudioApp():
         self.file_label = tk.Label(self.root,text='No File Selected',bg='#9FA1FF',font=('Nunito',13,'italic'))
         self.file_label.grid(row=1,column=1,padx=20,pady=20)
         
-        self.add_button = tk.Button(text='Add File')
+        self.add_button = tk.Button(text='Add File',command=self.open_file)
         self.add_button.config(width=15,bg='#AEE2FF')
         self.add_button.grid(row=2,column=0,padx=20,pady=20)
         
         self.convert_button = tk.Button(text='Convert')
         self.convert_button.config(state='disabled',width=15,bg='#AEE2FF')
         self.convert_button.grid(row=2,column=3,padx=20,pady=20)
+        
+    def open_file(self):
+        pdf_file = filedialog.askopenfilename(initialdir=home_dir,title='Select a PDF file',filetypes=[('PDF Files',"*.pdf")])
+        if pdf_file :
+            file_name = Path(pdf_file).name
+            self.file_label.config(text=f'File to convert: {file_name}')
+            reader = PdfReader(pdf_file)
+            self.final_text = ""
+            for page in reader.pages:
+                extracted_text = page.extract_text()
+                if extracted_text is not None:
+                    self.final_text += extracted_text
         
         
 if __name__ == '__main__':
