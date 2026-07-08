@@ -2,6 +2,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog
 from PyPDF2 import PdfReader
+from gtts import gTTS
 
 home_dir = str(Path.home())
 
@@ -23,7 +24,7 @@ class PDFtoAudioApp():
         self.add_button.grid(row=2,column=0,padx=20,pady=20)
         
         self.convert_button = tk.Button(text='Convert')
-        self.convert_button.config(state='disabled',width=15,bg='#AEE2FF')
+        self.convert_button.config(state='disabled',width=15,bg='#AEE2FF',command=self.convert_file)
         self.convert_button.grid(row=2,column=3,padx=20,pady=20)
         
     def open_file(self):
@@ -37,7 +38,17 @@ class PDFtoAudioApp():
                 extracted_text = page.extract_text()
                 if extracted_text is not None:
                     self.final_text += extracted_text
-        
+                    self.convert_button.config(state='normal')
+                    
+    def convert_file(self):
+        file_path = filedialog.asksaveasfilename(defaultextension='.mp3',initialdir=home_dir,filetypes=[("Audio Files", "*.mp3"), ("All Files", "*.*")],
+                    title="Save your TTS audio")
+        if file_path:
+            tts = gTTS(text=self.final_text,lang='en',slow=False)
+            tts.save(file_path)    
+            print(f'File saved to {file_path}')
+        else:
+            print('something went wrong')
         
 if __name__ == '__main__':
     root = tk.Tk()
