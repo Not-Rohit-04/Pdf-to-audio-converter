@@ -1,6 +1,6 @@
 import tkinter as tk
 from pathlib import Path
-from tkinter import filedialog
+from tkinter import filedialog,messagebox
 from PyPDF2 import PdfReader
 from gtts import gTTS
 
@@ -38,17 +38,28 @@ class PDFtoAudioApp():
                 extracted_text = page.extract_text()
                 if extracted_text is not None:
                     self.final_text += extracted_text
-                    self.convert_button.config(state='normal')
+            self.convert_button.config(state='normal')
                     
     def convert_file(self):
         file_path = filedialog.asksaveasfilename(defaultextension='.mp3',initialdir=home_dir,filetypes=[("Audio Files", "*.mp3"), ("All Files", "*.*")],
                     title="Save your TTS audio")
         if file_path:
-            tts = gTTS(text=self.final_text,lang='en',slow=False)
-            tts.save(file_path)    
-            print(f'File saved to {file_path}')
-        else:
-            print('something went wrong')
+            text_to_convert = (self.final_text).strip()
+            if not text_to_convert :
+                return messagebox.showerror('Error','NO readable text in Pdf')
+            else:
+                try:
+                    tts = gTTS(text=text_to_convert,lang='en',slow=False)
+                    tts.save(file_path)    
+                    messagebox.showinfo("Success", "Audio file created successfully!")
+                    self.file_label.config(text="No File Selected")
+                    self.final_text = ""
+                    self.convert_button.config(state="disabled")
+                except OSError:
+                    messagebox.showerror('Error','Pdf has no readable items.')
+                except Exception as e:
+                    messagebox.showerror('Error',f'Something went wrong\n\n{e}')
+                    
         
 if __name__ == '__main__':
     root = tk.Tk()
